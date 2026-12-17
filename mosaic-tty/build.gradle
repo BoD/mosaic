@@ -1,9 +1,10 @@
 import com.jakewharton.mosaic.buildsupport.ZigDownloadTask
-import java.nio.file.FileSystems
-import java.nio.file.Files
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.targets.jvm.KotlinJvmTarget
+
+import java.nio.file.FileSystems
+import java.nio.file.Files
 
 import static co.touchlab.cklib.gradle.CompileToBitcode.Language.C
 import static org.gradle.language.base.plugins.LifecycleBasePlugin.BUILD_GROUP
@@ -40,7 +41,7 @@ dependencies {
 }
 
 def zigDownload = tasks.register('zigDownload', ZigDownloadTask) {
-	version = '0.15.1'
+	version = '0.16.0'
 	outputDir = layout.buildDirectory.dir('zig')
 }
 
