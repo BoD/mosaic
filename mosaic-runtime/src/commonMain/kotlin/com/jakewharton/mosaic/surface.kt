@@ -160,12 +160,27 @@ internal class TextSurface(
 		reset: Int,
 		offset: Int,
 	) {
-		if (color.isUnspecifiedColor) {
+		if (color.isUnspecifiedColor || ansiLevel == AnsiLevel.NONE) {
 			add(reset.toString())
 			return
 		}
+
+		val ansiPaletteIndex = color.ansiPaletteIndex
+		if (ansiPaletteIndex >= 0) {
+			when {
+				select != ansiUnderlineColorSelector -> add((30 + ansiPaletteIndex + offset).toString())
+				ansiLevel == AnsiLevel.ANSI16 -> add(reset.toString())
+				else -> {
+					add(select.toString())
+					add(ansiSelectorColor256)
+					add(ansiPaletteIndex.toString())
+				}
+			}
+			return
+		}
+
 		when (ansiLevel) {
-			AnsiLevel.NONE -> add(reset.toString())
+			AnsiLevel.NONE -> Unit
 
 			AnsiLevel.ANSI16 -> {
 				val ansi16Code = color.toAnsi16Code()

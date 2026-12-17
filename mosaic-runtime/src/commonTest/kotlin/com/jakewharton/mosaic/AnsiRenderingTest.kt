@@ -17,6 +17,25 @@ import kotlinx.coroutines.test.runTest
 class AnsiRenderingTest {
 	private val rendering = AnsiRendering(TestTerminal.Capabilities())
 
+	@Test
+	fun rendersPaletteAndRgbColorsInTheSameRow() {
+		val surface = TextSurface(width = 3, height = 1)
+		val rgbCyan = Color(0, 255, 255)
+		listOf(Color.Cyan, rgbCyan, Color.Cyan).forEachIndexed { column, color ->
+			surface[0, column].apply {
+				codePoint = 'X'.code
+				foreground = color
+				background = color
+				underlineColor = color
+			}
+		}
+
+		val palette = "${CSI}36;46;58;5;6mX"
+		val rgb = "${CSI}38;2;0;255;255;48;2;0;255;255;58;2;0;255;255mX"
+		assertThat(surface.render(AnsiLevel.TRUECOLOR, supportsKittyUnderlines = false))
+			.isEqualTo("$palette$rgb$palette${ansiReset}m")
+	}
+
 	@Test fun firstRender() = runTest {
 		runMosaicTest(RenderingSnapshots(rendering)) {
 			setContent {
@@ -294,7 +313,7 @@ class AnsiRenderingTest {
 				}
 			}
 
-			val red = "${CSI}48;2;255;0;0m"
+			val red = "${CSI}41m"
 			assertThat(snapshot).isEqualTo(
 				"""
 				|${red}OneTwoThree    $ansiReset$ansiClosingCharacter

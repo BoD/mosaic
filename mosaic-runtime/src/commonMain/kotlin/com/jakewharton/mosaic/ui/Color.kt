@@ -98,33 +98,40 @@ public value class Color internal constructor(
 	@Stable
 	public inline operator fun component3(): Float = blueFloat
 
+	// RGB occupies the low 24 bits, the high byte stores the ANSI index + 1.
+	internal val ansiPaletteIndex: Int
+		get() = (value ushr 24) - 1
+
 	public companion object {
+		private fun ansiColor(ansiPaletteIndex: Int, rgb: Int): Color =
+			Color(((ansiPaletteIndex + 1) shl 24) or rgb)
+
 		@Stable
 		public val Unspecified: Color = Color(UnspecifiedColor)
 
 		@Stable
-		public val Black: Color = Color(0x000000)
+		public val Black: Color = ansiColor(0, 0x000000)
 
 		@Stable
-		public val Red: Color = Color(0xFF0000)
+		public val Red: Color = ansiColor(1, 0xFF0000)
 
 		@Stable
-		public val Green: Color = Color(0x00FF00)
+		public val Green: Color = ansiColor(2, 0x00FF00)
 
 		@Stable
-		public val Blue: Color = Color(0x0000FF)
+		public val Blue: Color = ansiColor(4, 0x0000FF)
 
 		@Stable
-		public val Yellow: Color = Color(0xFFFF00)
+		public val Yellow: Color = ansiColor(3, 0xFFFF00)
 
 		@Stable
-		public val Magenta: Color = Color(0xFF00FF)
+		public val Magenta: Color = ansiColor(5, 0xFF00FF)
 
 		@Stable
-		public val Cyan: Color = Color(0x00FFFF)
+		public val Cyan: Color = ansiColor(6, 0x00FFFF)
 
 		@Stable
-		public val White: Color = Color(0xFFFFFF)
+		public val White: Color = ansiColor(7, 0xFFFFFF)
 	}
 }
 
